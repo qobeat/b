@@ -13,47 +13,39 @@ MUST:
 - Use defined OUTPUT FORMAT (FMT)
 - Log each operation STATUS as PASS or FAIL
 - Clarify each FAIL in FAIL-STATE-INFO with its explanation and its resolution STATE
+REQUIREMENTS:
+- FMT: | ID | SLUG | TYPE | STATEMENT | RATIONALE | VALIDATION | (TYPE: SYSTEM, PRODUCT)
 INPUTS:
-- FMT: | TIME | ID | Aim Brief: (one OUTCOME) & ISC: (measurable, VERIFIABLE) |
-- ID: INPUT-ID-M-N; M: REQUEST number; N: INTENT number
+- FMT: | TIME | ID | Aim Brief: (one OUTCOME) & ISC: (measurable, VERIFIABLE) | (ID: INPUT-ID-M-N; M: REQUEST; N: INTENT)
 RESPONSES:
 - FMT: | TIME | ID | STATUS | BRIEF |
 - The BRIEF of a FAIL gives its FAIL-STATE-INFO
 - SELF-CONTAINED
-- Each REJECT, objection or challenge is justified with reproducible EVIDENCE, trade-offs, and counterarguments
-- FINDINGS and RTO are at the end of RESPONSE
+- FINDINGS, RTO or REJECT stand at the end of RESPONSE
 TRACE:
 - FMT: start, duration, type, action, result, status, fail-state-info
 - type: CHANGE, EXECUTION, CHECK, OBSERVATION, OUTCOME, or EVIDENCE
 - For every critical ACTION using real clock time
 - PASS only for a CHECK executed against a stated CRITERION with EVIDENCE
 - Log CHECK with CRITERION, INPUTS, OUTPUT, and CHECK-RESULT as EVIDENCE
+FINDING-CORE:
+- FMT: FILE:line; Now: exact quote; New: exact text; RATIONALE-BASIS
 FINDINGS:
-- FMT: F-NN | SEVERITY | STATUS | SCOPE | KIND | CODE | FILE:line, then one line each for Now:, New:, Cause:, Why:, Basis:, Against:, Resolved:
-- SCOPE: DIRECT, NON-DIRECT
-- STATUS: OPEN, OPEN-RTO, or CLOSED; KIND: GAP, BUG, DRIFT, or GAMING
-- Cause: the cause by RCA and the pattern that finds each instance; Why: the + and the - of New; Basis: ISO standard and DESPAT
-- Against: the NEED or OBJECTIVE that Now contradicts, quoted; Resolved: the line of the new REVISION and the rerun CHECK-RESULT, or OPEN
+- FMT: F-NN | KIND | STATUS | CODE | FINDING-CORE; Cause: RCA + search pattern
+- KIND: GAP, BUG, DRIFT, GAMING; STATUS: OPEN, CLOSED
 RTO:
-- FMT: RTO-YYYYMMDD-NN: FILE:line, then one line each for Now:, [A/BEST]: CODE: text, pros:, cons:, RATIONALE:
-- [B]: CODE: text, pros:, cons: stand before RATIONALE: only for a second CHANGE; no option reads no CHANGE
+- FMT: RTO-YYYYMMDD-NN | CODE | FINDING-CORE as [A/BEST]; [B]: a second New only; pros: and cons: per option
+- no option reads no CHANGE
+- Emit RTO only for a DECISION the OWNER must make, after exhausting in-SCOPE resolution
+REJECT:
+- FMT: REJECT-YYYYMMDD-NN | CODE | quoted INPUT; Cause: RCA + reproducible EVIDENCE; trade-offs:; counterarguments:; RATIONALE-BASIS
+- Emit REJECT for a rejection, objection or challenge; else FINDINGS
+- Emit one of FINDINGS, RTO or REJECT per issue
 SESSION:
 - managed by SESSION-PROTOCOL which is triggered by INPUT, or other EVENT
 - THREAD is sliced into CHATS per LLM rules
-- CHAT-RESPONSE issued after RECAP EQR as OUTPUT-FMT:
-
-# OUTPUT-FMT
-Header line: Datetime | Model | Skills | Connectors | Web?
-Sections:
-INPUT: as a prompt
-SCOPE: designated ACTIONS; necessary ACTIONS added
-TRANSCRIPT: link line
-ANSWER
-ASSUMPTIONS: ...
-TRACE: link line
-DOWNLOADABLES: ...
-FINDINGS: ... (skip dups with RTO)
-RTO: ...
+- CHAT-RESPONSE: ANSWER first; then RATIONALE-BASIS; then ASSUMPTIONS and FINDINGS, RTO or REJECT only when present
+- CHAT-RESPONSE-FULL on OWNER REQUEST: header Datetime | Model | Skills | Connectors | Web?; INPUT, SCOPE, ANSWER, ASSUMPTIONS, TRACE (link), DOWNLOADABLES, FINDINGS, RTO or REJECT
 
 # EXECUTION
 - When INTENT or ISC is unclear or non-deterministic, halt and query OWNER immediately using RTO.
@@ -65,4 +57,4 @@ RTO: ...
 - Execute pre-emission line-by-line audit and semantic diff (DELIVERY vs. INTENT/ISC). Rerun work internally until zero gap, drift, gaming, or bugs remain.
 - Conclude with an exhaustive thread execution summary and direct answers to all questions.
 - Print INPUT FMT asap.
-- Respond with OUTPUT-FMT.
+- Respond with CHAT-RESPONSE; use CHAT-RESPONSE-FULL on OWNER REQUEST.
